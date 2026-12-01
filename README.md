@@ -1,29 +1,20 @@
-﻿# Task 3: Data Cleaning Pipeline
+﻿# Task 4: Sentiment Analysis (TF-IDF, Naive Bayes & Logistic Regression)
 
 ## Objective
-Systematically clean a messy sales dataset and document every data quality decision, transformation, and before/after metric.
+Classify text reviews into `positive`, `neutral`, and `negative` sentiments using TF-IDF vectorization and supervised machine learning classifiers.
 
 ## Tech Stack
-- Python (`pandas`, `numpy`)
+- Python (`pandas`, `numpy`, `scikit-learn`, `matplotlib`, `seaborn`)
+- `TfidfVectorizer`, `MultinomialNB`, `LogisticRegression`
 
-## Cleaning Decisions & Justifications
-- **Duplicate Removal**: Removed `18` exact duplicate rows (`518` → `500` rows before date filtering) to prevent double-counting orders.
-- **Missing Values Handling**:
-  - `order_date`: Parsed mixed date strings and dropped rows with invalid/unparseable dates (`303` valid dated records retained).
-  - `customer_gender` & `region`: Standardized text casing/whitespace, mapped gender variants (`Male`/`male`/`M` → `Male`, `Female`/`female`/`F` → `Female`), and imputed missing values with the mode.
-  - `unit_price` & `units_sold`: Stripped currency symbols/invalid strings, converted to numeric, imputed missing values with the median (robust to skewness), and converted negative quantities to positive values.
-- **Outlier Handling (IQR)**: Applied the `1.5 * IQR` rule on `units_sold` (upper bound `13.25`) and capped `37` high-quantity outliers so extreme values do not distort downstream averages.
-- **Data Types & Feature Engineering**: Cast `order_id` to string, `order_date` to `datetime64`, `units_sold` to `int64`, `unit_price` and `total_revenue` (`units_sold * unit_price`) to `float64`.
-
-## Before vs. After Summary
-| Metric | Before Cleaning | After Cleaning |
-| :--- | :---: | :---: |
-| **Row Count** | 518 | 303 |
-| **Total Null Cells** | 339 | 0 |
-| **Duplicate Rows** | 18 | 0 |
-| **Capped High Outliers** | 37 | 0 |
+## Workflow Summary
+1. **Dataset & Class Balance**: Prepared `360` balanced customer review records (`120` positive, `120` neutral, `120` negative) and visualized class distribution (`charts/sentiment_distribution.png`).
+2. **Text Preprocessing & Feature Extraction**: Normalized text (lowercasing, punctuation/digit removal, whitespace cleanup), split data `80/20` with stratification, and converted text into unigram/bigram TF-IDF features (`stop_words="english"`).
+3. **Model Training & Evaluation**: Trained `MultinomialNB` and `LogisticRegression` classifiers and evaluated precision, recall, F1-score, accuracy, and confusion matrix (`charts/confusion_matrix_lr.png`).
+4. **Error Analysis**: Inspected misclassified samples to evaluate edge cases and potential domain transfer limits on unseen real-world phrasing.
 
 ## Output Files
-- `messy_sales_data.csv` (raw dataset before cleaning)
-- `cleaned_sales_data.csv` (clean dataset ready for analysis)
-- `data_cleaning.py` (reproducible cleaning pipeline)
+- `sentiment_analysis.py`
+- `charts/sentiment_distribution.png`
+- `charts/confusion_matrix_lr.png`
+- `README.md`
